@@ -38,7 +38,7 @@
               <button type="button" id="viewScoresFromMenuBtn" class="btn secondary">Leaderboard</button>
             </div>
           </form>
-          <p class="hint">Controls: Arrow keys / WASD &middot; Space to shoot &middot; M to mute</p>
+          <p class="hint">Keys: Arrows / WASD + Space &middot; Touch: Drag to move &amp; auto-fire</p>
         </div>
       </section>
 
@@ -47,11 +47,15 @@
         <div class="panel">
           <p class="pilot-tag">Pilot: <span id="pilotNameDisplay"></span></p>
           <h2 class="headline">Press Spacebar to Begin&hellip;</h2>
+          <div class="bg-picker" role="group" aria-label="Choose background">
+            <span class="bg-picker-label">Background</span>
+            <div id="bgOptions" class="bg-options"></div>
+          </div>
           <div class="btn-row">
             <button type="button" id="startBtn" class="btn primary">Launch</button>
             <button type="button" id="changeNameBtn" class="btn secondary">Change Name</button>
           </div>
-          <p class="hint">Clear all 10 levels &middot; 5 lives</p>
+          <p class="hint">Clear all 10 levels &middot; 5 lives &middot; Drag screen to play on touch</p>
         </div>
       </section>
 

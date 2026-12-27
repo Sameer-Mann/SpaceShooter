@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p _site/assets
           cp index.html style.css game.js scores.json _site/
-          cp -r assets/Blue assets/Red assets/background.png assets/background.mp3 assets/laser.wav assets/explosion.wav "assets/Read Me.txt" _site/assets/
+          cp -r assets/Blue assets/Red assets/backgrounds assets/background.png assets/background.mp3 assets/laser.wav assets/explosion.wav "assets/Read Me.txt" _site/assets/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

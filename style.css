@@ -216,6 +216,49 @@ canvas {
   color: var(--muted);
 }
 
+.bg-picker {
+  margin: 0 0 20px;
+}
+
+.bg-picker-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bg-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bg-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.bg-chip:hover {
+  border-color: var(--accent);
+}
+
+.bg-chip.active {
+  background: rgba(14, 165, 233, 0.28);
+  border-color: var(--accent);
+  color: #e0f2fe;
+}
+
 .leaderboard-wrap {
   margin: 12px 0 18px;
   max-height: 62vh;
