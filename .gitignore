@@ -2,4 +2,6 @@
 *.pyc
 .idea
 .DS_Store
-__pycache___
+__pycache__/
+.venv/
+build/

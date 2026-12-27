@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SpaceShooter</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050811'/%3E%3Cpolygon points='16,4 26,26 16,21 6,26' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <div class="stage" id="stage">
+      <canvas id="gameCanvas" width="1440" height="900" aria-label="SpaceShooter game canvas"></canvas>
+
+      <!-- Top-right quick mute toggle (always accessible during play) -->
+      <button id="muteBtn" class="hud-btn" type="button" aria-label="Toggle mute" title="Mute / Unmute (M)">
+        <span id="muteIcon" aria-hidden="true">&#128266;</span>
+        <span id="muteLabel">Sound</span>
+      </button>
+
+      <!-- Screen: Username Entry -->
+      <section id="screenUsername" class="overlay active" aria-label="Enter username">
+        <div class="panel">
+          <h1 class="title">SPACESHOOTER</h1>
+          <p class="subtitle">Enter your pilot name to begin</p>
+          <form id="usernameForm" class="form" autocomplete="off">
+            <input
+              id="usernameInput"
+              class="text-input"
+              type="text"
+              maxlength="24"
+              placeholder="Enter your name"
+              aria-label="Pilot name"
+              required
+            />
+            <div class="btn-row">
+              <button type="submit" class="btn primary">Continue</button>
+              <button type="button" id="viewScoresFromMenuBtn" class="btn secondary">Leaderboard</button>
+            </div>
+          </form>
+          <p class="hint">Controls: Arrow keys / WASD &middot; Space to shoot &middot; M to mute</p>
+        </div>
+      </section>
+
+      <!-- Screen: Ready / Start -->
+      <section id="screenReady" class="overlay" aria-label="Ready to play">
+        <div class="panel">
+          <p class="pilot-tag">Pilot: <span id="pilotNameDisplay"></span></p>
+          <h2 class="headline">Press Spacebar to Begin&hellip;</h2>
+          <div class="btn-row">
+            <button type="button" id="startBtn" class="btn primary">Launch</button>
+            <button type="button" id="changeNameBtn" class="btn secondary">Change Name</button>
+          </div>
+          <p class="hint">Clear all 10 levels &middot; 5 lives</p>
+        </div>
+      </section>
+
+      <!-- Screen: Game Over / Victory -->
+      <section id="screenGameOver" class="overlay" aria-label="Game over">
+        <div class="panel">
+          <h2 id="endTitle" class="headline">Game Over&hellip;</h2>
+          <p class="score-summary">
+            Final Score: <strong id="finalScore">0</strong>
+            <span class="dot">&middot;</span>
+            Level Reached: <strong id="finalLevel">1</strong>
+          </p>
+          <div class="btn-row">
+            <button type="button" id="restartBtn" class="btn primary">Play Again (Space)</button>
+            <button type="button" id="showScoresBtn" class="btn secondary">Leaderboard (Esc)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen: Leaderboard -->
+      <section id="screenScores" class="overlay" aria-label="Leaderboard">
+        <div class="panel panel-wide">
+          <h2 class="headline">Top 10 Scores</h2>
+          <div class="leaderboard-wrap">
+            <table class="leaderboard" aria-label="Top 10 pilot scores">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Usernames</th>
+                  <th>Scores</th>
+                </tr>
+              </thead>
+              <tbody id="scoresBody"></tbody>
+            </table>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="scoresRestartBtn" class="btn primary">Play Again</button>
+            <button type="button" id="scoresMenuBtn" class="btn secondary">Menu</button>
+          </div>
+          <p class="hint">Scores are saved locally in your browser &middot; Press Space to play</p>
+        </div>
+      </section>
+
+      <!-- Touch controls (shown only on touch devices during gameplay) -->
+      <div id="touchControls" class="touch-controls" aria-hidden="true">
+        <div class="dpad">
+          <button type="button" class="touch-btn up" data-key="ArrowUp">&#9650;</button>
+          <button type="button" class="touch-btn left" data-key="ArrowLeft">&#9664;</button>
+          <button type="button" class="touch-btn right" data-key="ArrowRight">&#9654;</button>
+          <button type="button" class="touch-btn down" data-key="ArrowDown">&#9660;</button>
+        </div>
+        <button type="button" class="touch-btn fire" data-key="Space">FIRE</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
