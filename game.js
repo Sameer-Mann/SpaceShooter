@@ -400,6 +400,411 @@
   let touchTargetY = null;
   let playerInvuln = 0;
 
+  // --- Cosmic Journey: 10 Space Sectors, Procedural Planets & Parallax Warp ---
+  const SECTORS = [
+    {
+      name: "Earth Orbit",
+      tint: "rgba(37, 99, 235, 0.14)",
+      glow: "rgba(56, 189, 248, 0.18)",
+      glowX: 0.78,
+      glowY: 0.25,
+      landmarks: [
+        { type: "planet", x: 0.80, y: 0.24, r: 155, c1: "#3b82f6", c2: "#0f294d", rim: "#7dd3fc", bands: false, craters: false, speed: 0.16, alpha: 0.72 },
+        { type: "planet", x: 0.18, y: -0.18, r: 44, c1: "#cbd5e1", c2: "#334155", rim: "#94a3b8", bands: false, craters: true, speed: 0.34, alpha: 0.68 },
+      ],
+    },
+    {
+      name: "Lunar Frontier",
+      tint: "rgba(100, 116, 139, 0.13)",
+      glow: "rgba(226, 232, 240, 0.12)",
+      glowX: 0.22,
+      glowY: 0.3,
+      landmarks: [
+        { type: "planet", x: 0.20, y: 0.12, r: 118, c1: "#cbd5e1", c2: "#263140", rim: "#e2e8f0", bands: false, craters: true, speed: 0.20, alpha: 0.70 },
+        { type: "planet", x: 0.83, y: -0.25, r: 62, c1: "#60a5fa", c2: "#172554", rim: "#93c5fd", bands: false, craters: false, speed: 0.14, alpha: 0.56 },
+      ],
+    },
+    {
+      name: "Asteroid Belt",
+      tint: "rgba(120, 82, 50, 0.13)",
+      glow: "rgba(245, 158, 11, 0.11)",
+      glowX: 0.5,
+      glowY: 0.3,
+      landmarks: [
+        { type: "asteroid", x: 0.15, y: 0.18, r: 46, c1: "#78716c", c2: "#1c1917", speed: 0.55, rot: 0.0025, alpha: 0.66 },
+        { type: "asteroid", x: 0.86, y: 0.52, r: 36, c1: "#a8a29e", c2: "#292524", speed: 0.68, rot: -0.003, alpha: 0.62 },
+        { type: "asteroid", x: 0.42, y: -0.20, r: 58, c1: "#857a6f", c2: "#1f1b18", speed: 0.42, rot: 0.0018, alpha: 0.56 },
+        { type: "asteroid", x: 0.72, y: -0.45, r: 28, c1: "#a1988e", c2: "#262220", speed: 0.82, rot: 0.004, alpha: 0.65 },
+      ],
+    },
+    {
+      name: "Crimson Expanse",
+      tint: "rgba(154, 52, 18, 0.16)",
+      glow: "rgba(251, 146, 60, 0.14)",
+      glowX: 0.74,
+      glowY: 0.28,
+      landmarks: [
+        { type: "planet", x: 0.76, y: 0.16, r: 145, c1: "#ea580c", c2: "#3b1108", rim: "#fdba74", bands: true, craters: true, speed: 0.18, alpha: 0.70 },
+        { type: "planet", x: 0.16, y: -0.15, r: 34, c1: "#fda4af", c2: "#4c1d24", rim: "#fecdd3", bands: false, craters: true, speed: 0.36, alpha: 0.58 },
+      ],
+    },
+    {
+      name: "Gas Giant Rings",
+      tint: "rgba(67, 56, 202, 0.14)",
+      glow: "rgba(250, 204, 21, 0.12)",
+      glowX: 0.28,
+      glowY: 0.25,
+      landmarks: [
+        { type: "ringed", x: 0.28, y: 0.18, r: 122, c1: "#eab308", c2: "#422006", rim: "#fde68a", ringColor: "rgba(254, 240, 138, 0.48)", tilt: -0.32, speed: 0.15, alpha: 0.72 },
+        { type: "planet", x: 0.84, y: -0.12, r: 38, c1: "#e0f2fe", c2: "#1e3a5f", rim: "#bae6fd", bands: false, craters: true, speed: 0.32, alpha: 0.60 },
+      ],
+    },
+    {
+      name: "Cobalt Nebula",
+      tint: "rgba(8, 145, 178, 0.18)",
+      glow: "rgba(34, 211, 238, 0.16)",
+      glowX: 0.65,
+      glowY: 0.35,
+      landmarks: [
+        { type: "planet", x: 0.72, y: 0.20, r: 132, c1: "#06b6d4", c2: "#083344", rim: "#67e8f9", bands: true, craters: false, speed: 0.18, alpha: 0.68 },
+        { type: "asteroid", x: 0.22, y: -0.10, r: 32, c1: "#64748b", c2: "#0f172a", speed: 0.50, rot: 0.0022, alpha: 0.55 },
+      ],
+    },
+    {
+      name: "Solar Corona",
+      tint: "rgba(180, 83, 9, 0.17)",
+      glow: "rgba(251, 191, 36, 0.22)",
+      glowX: 0.82,
+      glowY: 0.2,
+      landmarks: [
+        { type: "sun", x: 0.85, y: 0.16, r: 120, core: "#fef9c3", mid: "#f59e0b", outer: "rgba(234, 88, 12, 0)", speed: 0.10, alpha: 0.78 },
+        { type: "asteroid", x: 0.26, y: 0.40, r: 44, c1: "#57534e", c2: "#0c0a09", speed: 0.56, rot: -0.002, alpha: 0.72 },
+      ],
+    },
+    {
+      name: "Violet Rift",
+      tint: "rgba(126, 34, 206, 0.18)",
+      glow: "rgba(192, 132, 252, 0.16)",
+      glowX: 0.35,
+      glowY: 0.28,
+      landmarks: [
+        { type: "ringed", x: 0.70, y: 0.16, r: 108, c1: "#a855f7", c2: "#2e1065", rim: "#e9d5ff", ringColor: "rgba(216, 180, 254, 0.46)", tilt: 0.28, speed: 0.17, alpha: 0.68 },
+        { type: "planet", x: 0.18, y: -0.25, r: 52, c1: "#ec4899", c2: "#3b0764", rim: "#f9a8d4", bands: false, craters: false, speed: 0.30, alpha: 0.56 },
+      ],
+    },
+    {
+      name: "Binary System",
+      tint: "rgba(30, 58, 138, 0.16)",
+      glow: "rgba(56, 189, 248, 0.18)",
+      glowX: 0.22,
+      glowY: 0.18,
+      landmarks: [
+        { type: "sun", x: 0.20, y: 0.14, r: 78, core: "#e0f2fe", mid: "#38bdf8", outer: "rgba(14, 165, 233, 0)", speed: 0.10, alpha: 0.72 },
+        { type: "sun", x: 0.34, y: 0.26, r: 56, core: "#fef3c7", mid: "#f97316", outer: "rgba(249, 115, 22, 0)", speed: 0.12, alpha: 0.68 },
+        { type: "ringed", x: 0.80, y: -0.18, r: 96, c1: "#64748b", c2: "#0f172a", rim: "#94a3b8", ringColor: "rgba(148, 163, 184, 0.38)", tilt: -0.2, speed: 0.20, alpha: 0.62 },
+      ],
+    },
+    {
+      name: "Galactic Core",
+      tint: "rgba(88, 28, 135, 0.15)",
+      glow: "rgba(253, 224, 71, 0.17)",
+      glowX: 0.5,
+      glowY: 0.36,
+      landmarks: [
+        { type: "galaxy", x: 0.50, y: 0.26, r: 230, speed: 0.08, rot: 0.0014, alpha: 0.66 },
+        { type: "planet", x: 0.16, y: -0.12, r: 42, c1: "#fde68a", c2: "#451a03", rim: "#fef9c3", bands: false, craters: true, speed: 0.28, alpha: 0.58 },
+      ],
+    },
+  ];
+
+  function createPlanetSprite(opts) {
+    const pad = Math.ceil(opts.r * 0.35);
+    const size = (opts.r + pad) * 2;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = opts.r;
+    const g = c.getContext("2d");
+
+    // Soft atmospheric rim glow
+    const halo = g.createRadialGradient(cx, cy, r * 0.86, cx, cy, r * 1.24);
+    halo.addColorStop(0, opts.rim || opts.c1);
+    halo.addColorStop(1, "rgba(0,0,0,0)");
+    g.save();
+    g.globalAlpha = 0.28;
+    g.fillStyle = halo;
+    g.beginPath();
+    g.arc(cx, cy, r * 1.24, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    // Clipped sphere surface
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.clip();
+
+    const bodyGrad = g.createRadialGradient(cx - r * 0.36, cy - r * 0.34, r * 0.1, cx, cy, r * 1.08);
+    bodyGrad.addColorStop(0, opts.c1);
+    bodyGrad.addColorStop(0.68, opts.c2);
+    bodyGrad.addColorStop(1, "#02040a");
+    g.fillStyle = bodyGrad;
+    g.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    if (opts.bands) {
+      g.globalAlpha = 0.2;
+      for (let i = -3; i <= 3; i++) {
+        g.fillStyle = i % 2 === 0 ? opts.rim || "#ffffff" : "#000000";
+        g.fillRect(cx - r, cy + i * r * 0.24 - r * 0.06, r * 2, r * 0.12);
+      }
+      g.globalAlpha = 1;
+    }
+
+    if (opts.craters) {
+      const craterCount = Math.max(4, Math.floor(r / 12));
+      for (let i = 0; i < craterCount; i++) {
+        const ang = (i * 2.39996) % (Math.PI * 2);
+        const dist = ((i * 37) % 72) * 0.01 * r;
+        const cr = Math.max(3, r * (0.07 + ((i * 19) % 10) * 0.01));
+        const px = cx + Math.cos(ang) * dist;
+        const py = cy + Math.sin(ang) * dist;
+        g.fillStyle = "rgba(0,0,0,0.28)";
+        g.beginPath();
+        g.arc(px, py, cr, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "rgba(255,255,255,0.12)";
+        g.lineWidth = 1.2;
+        g.stroke();
+      }
+    }
+
+    // Crescent terminator shadow for strong 3D depth
+    const shadow = g.createRadialGradient(cx + r * 0.52, cy + r * 0.36, r * 0.15, cx + r * 0.35, cy + r * 0.25, r * 1.15);
+    shadow.addColorStop(0, "rgba(2, 4, 10, 0.92)");
+    shadow.addColorStop(0.55, "rgba(2, 4, 10, 0.52)");
+    shadow.addColorStop(1, "rgba(2, 4, 10, 0)");
+    g.fillStyle = shadow;
+    g.fillRect(cx - r, cy - r, r * 2, r * 2);
+    g.restore();
+
+    return c;
+  }
+
+  function createRingedPlanetSprite(opts) {
+    const r = opts.r;
+    const width = Math.ceil(r * 5.2);
+    const height = Math.ceil(r * 3.4);
+    const c = document.createElement("canvas");
+    c.width = width;
+    c.height = height;
+    const cx = width / 2;
+    const cy = height / 2;
+    const g = c.getContext("2d");
+
+    const drawRingHalf = (front) => {
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(opts.tilt || -0.3);
+      g.beginPath();
+      g.ellipse(0, 0, r * 2.05, r * 0.5, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2);
+      g.lineWidth = r * 0.26;
+      g.strokeStyle = opts.ringColor || "rgba(255,255,255,0.4)";
+      g.stroke();
+
+      g.beginPath();
+      g.ellipse(0, 0, r * 1.68, r * 0.4, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2);
+      g.lineWidth = r * 0.08;
+      g.strokeStyle = "rgba(255,255,255,0.22)";
+      g.stroke();
+      g.restore();
+    };
+
+    drawRingHalf(false);
+    const planetCanvas = createPlanetSprite({
+      r,
+      c1: opts.c1,
+      c2: opts.c2,
+      rim: opts.rim,
+      bands: true,
+      craters: false,
+    });
+    g.drawImage(planetCanvas, cx - planetCanvas.width / 2, cy - planetCanvas.height / 2);
+    drawRingHalf(true);
+
+    return c;
+  }
+
+  function createSunSprite(opts) {
+    const r = opts.r;
+    const size = Math.ceil(r * 4.4);
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const cx = size / 2;
+    const cy = size / 2;
+    const g = c.getContext("2d");
+
+    const corona = g.createRadialGradient(cx, cy, r * 0.25, cx, cy, r * 2.1);
+    corona.addColorStop(0, opts.core);
+    corona.addColorStop(0.28, opts.mid);
+    corona.addColorStop(1, opts.outer || "rgba(0,0,0,0)");
+    g.save();
+    g.globalAlpha = 0.82;
+    g.fillStyle = corona;
+    g.beginPath();
+    g.arc(cx, cy, r * 2.1, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    g.fillStyle = opts.core;
+    g.beginPath();
+    g.arc(cx, cy, r * 0.52, 0, Math.PI * 2);
+    g.fill();
+
+    return c;
+  }
+
+  function createAsteroidSprite(opts) {
+    const r = opts.r;
+    const size = Math.ceil(r * 2.8);
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const cx = size / 2;
+    const cy = size / 2;
+    const g = c.getContext("2d");
+
+    g.save();
+    g.beginPath();
+    const pts = 11;
+    for (let i = 0; i < pts; i++) {
+      const ang = (i / pts) * Math.PI * 2;
+      const jitter = 0.72 + ((Math.sin(i * 4.7 + r) + 1) * 0.2);
+      const px = cx + Math.cos(ang) * r * jitter;
+      const py = cy + Math.sin(ang) * r * jitter;
+      if (i === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.closePath();
+
+    const grad = g.createRadialGradient(cx - r * 0.35, cy - r * 0.3, r * 0.1, cx, cy, r * 1.2);
+    grad.addColorStop(0, opts.c1);
+    grad.addColorStop(1, opts.c2);
+    g.fillStyle = grad;
+    g.fill();
+    g.clip();
+
+    for (let i = 0; i < 4; i++) {
+      const ang = i * 1.6 + 0.5;
+      g.fillStyle = "rgba(0,0,0,0.34)";
+      g.beginPath();
+      g.arc(cx + Math.cos(ang) * r * 0.35, cy + Math.sin(ang) * r * 0.32, r * 0.18, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+
+    return c;
+  }
+
+  function createGalaxySprite(opts) {
+    const r = opts.r;
+    const size = Math.ceil(r * 2.4);
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const cx = size / 2;
+    const cy = size / 2;
+    const g = c.getContext("2d");
+
+    const core = g.createRadialGradient(cx, cy, 4, cx, cy, r * 0.9);
+    core.addColorStop(0, "rgba(255, 251, 235, 0.85)");
+    core.addColorStop(0.22, "rgba(196, 181, 253, 0.45)");
+    core.addColorStop(0.55, "rgba(56, 189, 248, 0.16)");
+    core.addColorStop(1, "rgba(0, 0, 0, 0)");
+    g.fillStyle = core;
+    g.beginPath();
+    g.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
+    g.fill();
+
+    for (let arm = 0; arm < 3; arm++) {
+      const baseAngle = (arm * Math.PI * 2) / 3;
+      for (let i = 0; i < 85; i++) {
+        const t = i / 85;
+        const angle = baseAngle + t * 4.2 + Math.sin(i * 1.9) * 0.16;
+        const dist = t * r * 0.92;
+        const sx = cx + Math.cos(angle) * dist;
+        const sy = cy + Math.sin(angle) * dist;
+        const sr = 1 + (1 - t) * 2.6;
+        g.fillStyle = arm === 0 ? `rgba(253, 230, 138, ${0.42 * (1 - t)})` : `rgba(186, 230, 253, ${0.38 * (1 - t)})`;
+        g.beginPath();
+        g.arc(sx, sy, sr, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    return c;
+  }
+
+  function buildLandmarkSprite(def) {
+    if (def.type === "ringed") return createRingedPlanetSprite(def);
+    if (def.type === "sun") return createSunSprite(def);
+    if (def.type === "asteroid") return createAsteroidSprite(def);
+    if (def.type === "galaxy") return createGalaxySprite(def);
+    return createPlanetSprite(def);
+  }
+
+  // 3-tier parallax starfield
+  const stars = [];
+  (function initStarfield() {
+    const tiers = [
+      { count: 72, size: 1.3, speed: 0.75, alpha: 0.42 },
+      { count: 40, size: 2.0, speed: 1.75, alpha: 0.68 },
+      { count: 22, size: 2.8, speed: 3.2, alpha: 0.92 },
+    ];
+    for (const tier of tiers) {
+      for (let i = 0; i < tier.count; i++) {
+        stars.push({
+          x: Math.random() * WIDTH,
+          y: Math.random() * HEIGHT,
+          size: tier.size * (0.8 + Math.random() * 0.45),
+          speed: tier.speed * (0.85 + Math.random() * 0.3),
+          baseAlpha: tier.alpha * (0.7 + Math.random() * 0.3),
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.72 ? "#bae6fd" : Math.random() > 0.85 ? "#fde68a" : "#ffffff",
+        });
+      }
+    }
+  })();
+
+  let currentSectorIdx = 0;
+  let prevSectorIdx = 0;
+  let sectorFade = 1;
+  let sectorBodies = [];
+  let warpFactor = 1;
+
+  function loadSector(index) {
+    const clamped = Math.max(0, Math.min(SECTORS.length - 1, index));
+    if (clamped !== currentSectorIdx) {
+      prevSectorIdx = currentSectorIdx;
+      currentSectorIdx = clamped;
+      sectorFade = 0;
+    }
+    const sector = SECTORS[currentSectorIdx];
+    sectorBodies = sector.landmarks.map((def) => ({
+      sprite: buildLandmarkSprite(def),
+      x: def.x * WIDTH,
+      y: def.y * HEIGHT,
+      speed: def.speed,
+      rot: def.rot || 0,
+      angle: Math.random() * Math.PI * 2,
+      alpha: def.alpha ?? 0.65,
+    }));
+  }
+
+  // Seed initial menu backdrop with Earth Orbit landmarks
+  loadSector(0);
+
   function enemyFireCooldownForLevel(lvl) {
     return Math.max(45, 95 - lvl * 5); // 0.75s to 1.5s minimum gap per enemy
   }
@@ -472,6 +877,11 @@
     bgY1 = 0;
     bgY2 = -HEIGHT;
     lastEndVictory = false;
+    prevSectorIdx = 0;
+    currentSectorIdx = 0;
+    sectorFade = 1;
+    warpFactor = 1;
+    loadSector(0);
 
     setScreen("playing");
     startMusic();
@@ -493,11 +903,41 @@
 
   // Fixed-timestep update at 60 FPS
   function stepGame() {
-    // Scroll background
-    bgY1 += 1.4;
-    bgY2 += 1.4;
+    // Smooth hyperspace warp ramp during level jumps
+    const targetWarp = gameState === "playing" && levelBannerTimer > 0.35 ? 8.5 : 1;
+    warpFactor += (targetWarp - warpFactor) * 0.08;
+
+    // Smooth sector tint cross-fade
+    if (sectorFade < 1) {
+      sectorFade = Math.min(1, sectorFade + 1 / 120);
+    }
+
+    // Slow base backdrop scroll
+    bgY1 += 0.7 * (0.65 + warpFactor * 0.35);
+    bgY2 += 0.7 * (0.65 + warpFactor * 0.35);
     if (bgY1 >= HEIGHT) bgY1 = bgY2 - HEIGHT;
     if (bgY2 >= HEIGHT) bgY2 = bgY1 - HEIGHT;
+
+    // Parallax starfield drift
+    for (const s of stars) {
+      s.y += s.speed * warpFactor;
+      s.phase += 0.03;
+      if (s.y > HEIGHT + 40) {
+        s.y = -20 - Math.random() * 40;
+        s.x = Math.random() * WIDTH;
+      }
+    }
+
+    // Drifting planets, moons, ringed giants, asteroids & galaxy
+    for (const body of sectorBodies) {
+      body.y += body.speed * (0.75 + warpFactor * 0.25);
+      body.angle += body.rot;
+      const halfH = body.sprite.height / 2;
+      if (body.y - halfH > HEIGHT + 80) {
+        body.y = -halfH - 60 - Math.random() * 140;
+        body.x = (0.12 + Math.random() * 0.76) * WIDTH;
+      }
+    }
 
     if (gameState !== "playing") return;
 
@@ -517,6 +957,7 @@
         return;
       }
       level += 1;
+      loadSector(level - 1);
       waveLength = Math.min(11, 3 + level);
       enemies = spawnWave(waveLength);
       enemyVel = 0.9 + (level - 1) * 0.14; // smooth speed curve (no Level 4 spike)
@@ -656,6 +1097,23 @@
     player.lasers = nextPlayerLasers;
   }
 
+  function drawSectorBackdrop(sector, alpha) {
+    if (!sector || alpha <= 0.001) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = sector.tint;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    const gx = sector.glowX * WIDTH;
+    const gy = sector.glowY * HEIGHT;
+    const glow = ctx.createRadialGradient(gx, gy, 30, gx, gy, WIDTH * 0.58);
+    glow.addColorStop(0, sector.glow);
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.restore();
+  }
+
   function render() {
     if (!assetsReady) {
       ctx.fillStyle = "#050811";
@@ -667,9 +1125,46 @@
       return;
     }
 
-    // Seamless mirrored vertical scroll (prevents visible seams on big screens)
+    // Layer 0: Seamless mirrored base backdrop
     ctx.drawImage(sprites.bg, 0, Math.floor(bgY1));
     ctx.drawImage(sprites.bgMirrored || sprites.bg, 0, Math.floor(bgY2));
+
+    // Layer 1: Smooth cross-fading sector tint & nebula glow
+    const activeSector = SECTORS[currentSectorIdx] || SECTORS[0];
+    if (sectorFade < 1) {
+      drawSectorBackdrop(SECTORS[prevSectorIdx], 1 - sectorFade);
+      drawSectorBackdrop(activeSector, sectorFade);
+    } else {
+      drawSectorBackdrop(activeSector, 1);
+    }
+
+    // Layer 2: Distant twinkling stars (warp-stretched during level jumps)
+    const stretch = Math.max(0, (warpFactor - 1.35) * 7.5);
+    for (const s of stars) {
+      const twinkle = 0.78 + Math.sin(s.phase) * 0.22;
+      ctx.save();
+      ctx.globalAlpha = s.baseAlpha * twinkle;
+      ctx.fillStyle = s.color;
+      if (stretch > 2) {
+        const len = Math.max(s.size, stretch * (0.4 + s.speed * 0.35));
+        ctx.fillRect(s.x - s.size * 0.4, s.y - len, s.size * 0.8, len);
+      } else {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Layer 3: Drifting planets, moons, ringed giants, suns, asteroids & galaxy
+    for (const body of sectorBodies) {
+      ctx.save();
+      ctx.globalAlpha = body.alpha;
+      ctx.translate(body.x, body.y);
+      if (body.rot !== 0) ctx.rotate(body.angle);
+      ctx.drawImage(body.sprite, -body.sprite.width / 2, -body.sprite.height / 2);
+      ctx.restore();
+    }
 
     if (gameState !== "playing" && gameState !== "gameover") {
       return;
@@ -694,14 +1189,18 @@
       ctx.font = "700 40px system-ui, -apple-system, sans-serif";
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "left";
-      ctx.shadowColor = "rgba(0,0,0,0.8)";
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
       ctx.shadowBlur = 8;
       ctx.fillText(`Lives: ${lives}`, 24, 52);
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#bae6fd";
       ctx.font = "600 28px system-ui, -apple-system, sans-serif";
-      ctx.fillText(`Level ${Math.min(level, MAX_LEVELS)} / ${MAX_LEVELS}`, WIDTH / 2, 46);
+      ctx.fillText(`Level ${Math.min(level, MAX_LEVELS)} / ${MAX_LEVELS}`, WIDTH / 2, 42);
+
+      ctx.fillStyle = "rgba(226, 232, 240, 0.78)";
+      ctx.font = "500 18px system-ui, -apple-system, sans-serif";
+      ctx.fillText(activeSector.name, WIDTH / 2, 66);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#ffffff";
@@ -715,7 +1214,11 @@
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 68px system-ui, -apple-system, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`Level ${level}…`, WIDTH / 2, HEIGHT / 2);
+        ctx.fillText(`Level ${level}…`, WIDTH / 2, HEIGHT / 2 - 12);
+
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "600 30px system-ui, -apple-system, sans-serif";
+        ctx.fillText(`Entering ${activeSector.name}`, WIDTH / 2, HEIGHT / 2 + 36);
         ctx.restore();
       }
       ctx.shadowBlur = 0;

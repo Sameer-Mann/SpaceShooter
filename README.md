@@ -2,9 +2,13 @@
 
 A browser-playable arcade space shooter built with **HTML5 Canvas + JavaScript** (ported from the original Python/Pygame version in [main.py](main.py)).
 
+## Features
+- **10-Level Cosmic Journey:** Travel from *Earth Orbit* through *Lunar Frontier*, *Asteroid Belt*, *Crimson Expanse*, *Gas Giant Rings*, *Cobalt Nebula*, *Solar Corona*, *Violet Rift*, *Binary System*, and the *Galactic Core* with parallax stars, drifting planets, and hyperspace warp jumps.
+- **High-Res Backgrounds:** Choose between *Nebula Blue*, *Cosmic Violet*, *Starfield*, and *Classic* on the launch screen.
+
 ## Controls
-- **Move:** Arrow Keys or `WASD` (touch D-pad on mobile)
-- **Shoot:** `Space` (or `FIRE` button on mobile)
+- **Move:** Arrow Keys or `WASD` (or drag anywhere on screen on touch devices)
+- **Shoot:** `Space` (auto-fires while dragging on touch)
 - **Mute / Unmute:** `M` (or the top-right Sound button)
 - **Game Over:** `Space` to play again, `Escape` for the Top 10 Leaderboard
 
